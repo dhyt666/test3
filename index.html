@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Demosponge 系统发育基因组学 | Lavrov Lab</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f5f7fa;
+            color: #1a2a3a;
+            line-height: 1.5;
+        }
+
+        /* 整体布局容器 */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ========= 左侧导航栏 ========= */
+        .sidebar {
+            width: 280px;
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.02);
+        }
+
+        /* 侧边栏内边距 */
+        .sidebar-inner {
+            padding: 2rem 1.5rem;
+            flex: 1;
+        }
+
+        /* Logo / 标题区域 */
+        .site-title {
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #2c7da0;
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+        .site-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e4a6e;
+            letter-spacing: -0.3px;
+            line-height: 1.2;
+        }
+        .site-title .version {
+            font-size: 0.8rem;
+            font-weight: normal;
+            color: #5e7a93;
+            margin-top: 4px;
+        }
+
+        /* 搜索框 */
+        .search-box {
+            margin: 1rem 0 1.8rem 0;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            background-color: #f8fafc;
+            transition: all 0.2s;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 2px rgba(44,125,160,0.2);
+            background-color: #fff;
+        }
+
+        /* 导航菜单 */
+        .nav-menu {
+            list-style: none;
+            margin-top: 0.5rem;
+        }
+        .nav-item {
+            margin-bottom: 0.25rem;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            color: #2c3e50;
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .nav-link:hover {
+            background-color: #eef2f6;
+            color: #1e6f9f;
+        }
+        .nav-link.active {
+            background-color: #e1f0f5;
+            color: #1e6f9f;
+            font-weight: 600;
+        }
+        /* 子菜单缩进 */
+        .sub-menu {
+            list-style: none;
+            margin-left: 28px;
+            margin-top: 4px;
+            margin-bottom: 6px;
+        }
+        .sub-menu .nav-link {
+            font-size: 0.85rem;
+            font-weight: normal;
+            padding: 6px 12px;
+        }
+
+        /* 底部信息 (可选) */
+        .sidebar-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.7rem;
+            color: #6c86a3;
+            background-color: #fefefe;
+        }
+
+        /* ========= 右侧主内容区 ========= */
+        .main-content {
+            flex: 1;
+            background-color: #ffffff;
+            border-radius: 0;
+            box-shadow: -2px 0 10px rgba(0,0,0,0.02);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 内容容器 */
+        .content-pane {
+            padding: 2rem 2.5rem;
+            max-width: 1100px;
+        }
+
+        /* 欢迎区块 */
+        .welcome-section {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e9edf2;
+        }
+        .welcome-section h2 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #0b3b4f;
+            margin-bottom: 1rem;
+        }
+        .welcome-section p {
+            margin-bottom: 0.8rem;
+            color: #2c3e50;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* 数据集区块样式 */
+        .data-section {
+            margin-bottom: 2rem;
+        }
+        .data-section h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e4a6e;
+            margin: 1.8rem 0 1rem 0;
+            padding-bottom: 0.3rem;
+            border-bottom: 2px solid #dce5ef;
+        }
+        .data-section h4 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c6280;
+            margin: 1.2rem 0 0.6rem 0;
+        }
+        .data-section p {
+            color: #2d3e50;
+            margin-bottom: 0.7rem;
+        }
+        .data-section ul {
+            margin-left: 1.8rem;
+            margin-bottom: 1rem;
+        }
+        .data-section li {
+            margin-bottom: 0.3rem;
+            color: #2c3e50;
+        }
+        .badge {
+            background-color: #eef2fa;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #1e6f9f;
+            font-weight: 500;
+        }
+
+        /* 页脚 */
+        .site-footer {
+            margin-top: 3rem;
+            padding: 1.5rem 2rem 2rem;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.75rem;
+            color: #6c86a3;
+            background-color: #fbfdfe;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid #e2e8f0;
+            }
+            .sidebar-inner {
+                padding: 1.2rem;
+            }
+            .content-pane {
+                padding: 1.5rem;
+            }
+            .welcome-section h2 {
+                font-size: 1.4rem;
+            }
+        }
+
+        /* 简易图片占位/实际图片容器（方便后续替换） */
+        .img-placeholder {
+            max-width: 100%;
+            margin: 1rem 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .img-placeholder img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .figure-caption {
+            font-size: 0.75rem;
+            color: #6c86a3;
+            text-align: center;
+            margin-top: 0.3rem;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+
+    <!-- 左侧导航栏 (含搜索框) -->
+    <aside class="sidebar">
+        <div class="sidebar-inner">
+            <div class="site-title">
+                <h1>Demosponge<br>系统发育基因组学</h1>
+                <div class="version">2.0 版本</div>
+            </div>
+
+            <!-- 搜索框 -->
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索数据集、基因或分类..." aria-label="站内搜索">
+            </div>
+
+            <!-- 导航菜单 (后续可修改) -->
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="#" class="nav-link active" data-page="home">🏠 首页</a></li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" data-page="datasets">📊 数据集</a>
+                    <ul class="sub-menu">
+                        <li><a href="#" class="nav-link" data-page="gene-order">→ 基因顺序</a></li>
+                        <li><a href="#" class="nav-link" data-page="phylogeny">🌿 系统发育</a></li>
+                        <li><a href="#" class="nav-link" data-page="mitogenomes">🧬 线粒体基因组</a></li>
+                    </ul>
+                </li>
+                <li class="nav-item"><a href="#" class="nav-link" data-page="timeline">⏳ 时间树</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-page="github">🐙 GitHub</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-page="genbank">📚 GenBank</a></li>
+                <li class="nav-item"><a href="#" class="nav-link" data-page="wpd">📄 WPD</a></li>
+            </ul>
+        </div>
+        <div class="sidebar-footer">
+            <p>Lavrov Lab @ Iowa State Univ.</p>
+            <p>由 GitHub Pages 托管 | 数据持续更新</p>
+        </div>
+    </aside>
+
+    <!-- 右侧内容区 (动态更新) -->
+    <main class="main-content">
+        <div class="content-pane" id="dynamicContent">
+            <!-- 默认首页内容会通过js加载，但为了SEO和初次加载直接写好 -->
+        </div>
+        <footer class="site-footer" id="footerNote">
+            <p>内容由爱荷华州立大学 Lavrov 实验室创建。由 GitHub Pages 托管。</p>
+            <p>除非另有说明，本网站内容采用 <a href="#" style="color:#2c7da0;">知识共享署名4.0国际许可协议</a> 授权。</p>
+        </footer>
+    </main>
+</div>
+
+<script>
+    // ---------- 定义各页面的内容 (方便后续修改图片和文字) ----------
+    // 所有的图片路径可以统一修改，或替换为真实图片URL。使用相对路径便于本地/GitHub维护。
+    const contentMap = {
+        // 首页 (Home)
+        home: `
+            <div class="welcome-section">
+                <h2>欢迎访问 Demosponge 系统发育基因组学网站！</h2>
+                <p><strong>Demosponge 系统发育基因组学</strong> —— 本网站包含基于线粒体基因组数据的 demosponge 关系系统发育分析数据及结果。该网站由 Dennis Lavrov 创建，由爱荷华州立大学的 Lavrov 实验室维护。</p>
+                <p>网站版本 1 包含了来自我们 bioRxiv 文章的数据和图表。<strong>网站第二版</strong>包含更新稿件的数据和图表。随着更多线粒体基因组的出现，我们计划更新数据文件和系统发育重建。</p>
+                <p>请使用左侧菜单查看数据和结果，如有任何错误或新增内容，请告知我们。</p>
+            </div>
+            <div class="img-placeholder">
+                <!-- 示例图片，你可以把图片放到 images/ 目录下，然后修改 src -->
+                <img src="img/t01f7238b53636e12ab.jpg" style="border-radius:12px; width:100%;">
+                <div class="figure-caption">代表性海绵动物类群与线粒体基因组特征（示意图）</div>
+            </div>
+            <div class="data-section">
+                <h3>最新研究亮点</h3>
+                <p>基于完整线粒体基因组解析 Demospongiae 内部系统发育关系，揭示了关键节点分歧时间与基因顺序演化模式。</p>
+                <ul>
+                    <li>✅ 136个分类单元的氨基酸序列比对数据集</li>
+                    <li>✅ 基因顺序重排分析支持新的分类假设</li>
+                    <li>✅ 分子钟估算与化石校准整合</li>
+                </ul>
+            </div>
+        `,
+        // 数据集总览
+        datasets: `
+            <div class="data-section">
+                <h2>📁 数据集总览</h2>
+                <p>本页面汇总所有可下载及在线分析的数据资源，包括线粒体基因组列表、比对文件和树文件。</p>
+                <h3>线粒体基因组</h3>
+                <p>公开可用的 demosponge 线粒体基因组综合列表，并附有 GenBank 文件和出版物链接（如发现）。</p>
+                <div class="img-placeholder">
+                    <img src="https://via.placeholder.com/700x300?text=Mitogenome+Availability" alt="线粒体基因组数据覆盖">
+                </div>
+                <h3>系统发育分析</h3>
+                <ul>
+                    <li>用于基于序列的系统发育分析的氨基酸序列比对（136个分类单元）。</li>
+                    <li>简化的 AA 序列比对（83个分类单元）。</li>
+                    <li>用于基于基因顺序的系统发育分析的基因顺序比对。</li>
+                </ul>
+                <h3>分子时钟分析</h3>
+                <p>用于分子时钟分析的化石校准，以及贝叶斯松散分子钟估算文件。</p>
+            </div>
+        `,
+        // 基因顺序
+        "gene-order": `
+            <div class="data-section">
+                <h2>🧬 基因顺序数据集</h2>
+                <p>提供海绵动物线粒体基因顺序矩阵，可用于重排距离分析及系统发育重建。支持多种格式导出。</p>
+                <ul>
+                    <li>☑️ 基因顺序编码文件 (CSV/nexus)</li>
+                    <li>☑️ 重排断点距离矩阵</li>
+                    <li>☑️ 基因顺序演化树 (Newick格式)</li>
+                </ul>
+                <div class="img-placeholder">
+                    <img src="https://via.placeholder.com/650x280?text=Gene+Order+Comparison" alt="基因顺序比较示意图">
+                </div>
+                <p>最新版本更新了 5 个新增物种的 mitogenome 基因顺序。</p>
+            </div>
+        `,
+        // 系统发育
+        phylogeny: `
+            <div class="data-section">
+                <h2>🌿 系统发育分析</h2>
+                <p>基于最大似然 (ML) 和贝叶斯推断 (BI) 的系统发育树，包含支持率及分支长度信息。</p>
+                <h3>可用资源</h3>
+                <ul>
+                    <li>ML 树文件 (RAxML-ng / IQ-TREE)</li>
+                    <li>BI 一致树 (MrBayes)</li>
+                    <li>分区氨基酸模型及自展支持值</li>
+                </ul>
+                <div class="img-placeholder">
+                    <img src="https://via.placeholder.com/750x350?text=Phylogeny+of+Demospongiae" alt="系统发育树预览">
+                </div>
+                <p>同时提供用于交互式查看的 iTol 配置文件。</p>
+            </div>
+        `,
+        // 线粒体基因组
+        mitogenomes: `
+            <div class="data-section">
+                <h2>🧬 线粒体基因组资源</h2>
+                <p>完整列表涵盖已发表和未正式发表的 demosponge 线粒体基因组，包含物种名称、GenBank 登录号、参考文献及组装质量评估。</p>
+                <div class="img-placeholder">
+                    <img src="https://via.placeholder.com/700x250?text=Mitogenome+Features" alt="线粒体基因组结构图">
+                </div>
+                <p>本表格每月更新一次，欢迎通过 GitHub issue 提交新数据。</p>
+            </div>
+        `,
+        // 时间树
+        timeline: `
+            <div class="data-section">
+                <h2>⏳ 时间树 (Divergence Time Estimation)</h2>
+                <p>基于多基因校准的分子钟分析结果，提供主要分支节点的地质年代估计。</p>
+                <ul>
+                    <li>时间树文件 (FigTree / TreeAnnotator 格式)</li>
+                    <li>化石校准点详细说明</li>
+                    <li>敏感性分析结果</li>
+                </ul>
+                <div class="img-placeholder">
+                    <img src="https://via.placeholder.com/720x320?text=Timetree+of+Demosponges" alt="时间树示意图">
+                </div>
+            </div>
+        `,
+        github: `
+            <div class="data-section">
+                <h2>🐙 GitHub 仓库</h2>
+                <p>所有分析脚本、配置文件及数据集托管在 GitHub，欢迎 fork 和贡献。</p>
+                <p>👉 <a href="https://github.com/" target="_blank" style="color:#2c7da0;">访问 GitHub 组织页面</a></p>
+                <p>包含以下仓库：</p>
+                <ul>
+                    <li>data-pipeline: 线粒体基因组组装与注释流程</li>
+                    <li>phylogenetic-datasets: 比对和树文件存档</li>
+                    <li>website-source: 本网站源码（Jekyll / HTML）</li>
+                </ul>
+                <div class="img-placeholder">
+                    <img src="https://via.placeholder.com/600x200?text=GitHub+Repositories" alt="GitHub预览">
+                </div>
+            </div>
+        `,
+        genbank: `
+            <div class="data-section">
+                <h2>📚 GenBank 数据集合</h2>
+                <p>点击下方链接访问 NCBI 的完整 demosponge 线粒体基因组条目。建议使用搜索条件 “Demospongiae[Organism] AND mitochondrion[filter]”。</p>
+                <ul><li>🔗 直接跳转至 <a href="#" style="color:#2c7da0;">NCBI Nucleotide 数据库</a> (即将开放查询页面)</li></ul>
+                <p>我们维护了一份精简的 accession 列表，可在 <strong>数据集</strong> 部分下载。</p>
+            </div>
+        `,
+        wpd: `
+            <div class="data-section">
+                <h2>📄 WPD (Workflow & Data Deposition)</h2>
+                <p>提供完整的实验工作流描述、Dryad/Zenodo 数据存储链接以及分析环境配置文件。</p>
+                <p>⚙️ 包含内容：</p>
+                <ul><li>序列处理及比对 workflow (Nextflow / Snakemake)</li><li>配置文件和环境要求</li><li>补充数据与中间结果归档</li></ul>
+                <div class="img-placeholder">
+                    <img src="https://via.placeholder.com/640x200?text=Workflow+Diagram" alt="workflow示意图">
+                </div>
+            </div>
+        `
+    };
+
+    // 获取当前激活的菜单项，并更新内容
+    function loadPage(pageId) {
+        const container = document.getElementById('dynamicContent');
+        if (contentMap[pageId]) {
+            container.innerHTML = contentMap[pageId];
+        } else {
+            // 如果不存在，回退到home
+            container.innerHTML = contentMap['home'];
+        }
+        // 更新激活样式
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('data-page') === pageId) {
+                link.classList.add('active');
+            }
+        });
+        // 可选：滚动到顶部
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 为所有导航链接绑定事件 (包括子菜单)
+    function bindNavEvents() {
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = link.getAttribute('data-page');
+                if (page) {
+                    loadPage(page);
+                    // 简单更新URL hash (可选)
+                    history.pushState(null, '', `#${page}`);
+                }
+            });
+        });
+    }
+
+    // 简单搜索高亮/过滤功能 (基本版，可以根据需求增强)
+    function setupSearch() {
+        const searchInput = document.getElementById('searchInput');
+        if (!searchInput) return;
+        searchInput.addEventListener('input', (e) => {
+            const keyword = e.target.value.trim().toLowerCase();
+            if (!keyword) {
+                // 清除高亮，显示原始内容（重载当前页面）
+                const currentActive = document.querySelector('.nav-link.active');
+                if (currentActive) {
+                    const page = currentActive.getAttribute('data-page');
+                    if (page) loadPage(page);
+                }
+                return;
+            }
+            // 简单实现：在内容中搜索关键词并高亮（演示）
+            const container = document.getElementById('dynamicContent');
+            const originalHtml = container.innerHTML;
+            // 简单高亮: 把关键词包裹mark标签
+            const regex = new RegExp(`(${keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+            const newHtml = originalHtml.replace(regex, `<mark style="background:#fff3b0;">$1</mark>`);
+            container.innerHTML = newHtml;
+        });
+    }
+
+    // 根据URL hash 加载初始页面
+    function getInitialPage() {
+        const hash = window.location.hash.substring(1);
+        if (hash && contentMap[hash]) return hash;
+        return 'home';
+    }
+
+    // 初始化
+    function init() {
+        bindNavEvents();
+        setupSearch();
+        const startPage = getInitialPage();
+        loadPage(startPage);
+        // 同步导航激活状态
+        document.querySelectorAll('.nav-link').forEach(link => {
+            if (link.getAttribute('data-page') === startPage) {
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    }
+
+    init();
+</script>
+</body>
+</html>
